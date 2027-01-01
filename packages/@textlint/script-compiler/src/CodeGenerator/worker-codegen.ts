@@ -83,7 +83,7 @@ export const generateCode = async (config: TextlintConfigDescriptor) => {
             return `import __rule${index} from "${normalizeModuleName(a.moduleName)}";`;
         } else if (a.type === "RuleInPreset") {
             return `import __rulePreset${index} from "${normalizeModuleName(a.moduleName)}";
-const __rule${index} = __rulePreset${index}.rules["${a.ruleKey}"];`;
+const __rule${index} = moduleInterop(__rulePreset${index}).rules["${a.ruleKey}"];`;
         } else {
             throw new Error("Unknown type");
         }
