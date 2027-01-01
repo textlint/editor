@@ -62,6 +62,11 @@ describe("merge-config", function () {
     it("keeps the embedded dictionary when prh is true", async () => {
         assert.deepStrictEqual(await lint(code, text, [{ prh: true }]), embedded);
     });
+    it("resets the other options of the build when prh is true", async () => {
+        // The fixture has `checkHeader: false`
+        assert.deepStrictEqual(await lint(code, "# javascript", []), []);
+        assert.deepStrictEqual(await lint(code, "# javascript", [{ prh: true }]), embedded);
+    });
     it("keeps the embedded dictionary when the options have no dictionary", async () => {
         assert.deepStrictEqual(await lint(code, text, [{ prh: { severity: "warning" } }]), embedded);
     });

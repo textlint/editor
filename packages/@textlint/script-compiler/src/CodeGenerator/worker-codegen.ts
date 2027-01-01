@@ -146,12 +146,10 @@ const mergeRule = (rule, override) => {
     if (!override || !override.options || !compiledOptions || !compiledOptions.ruleContents) {
         return { ...rule, ...override };
     }
-    if (override.options === true) {
-        return { ...rule, options: compiledOptions };
-    }
     return {
         ...rule,
         options: {
+            // "true" has no properties to spread, so the other options get the default values
             ...override.options,
             rulePaths: [],
             ruleContents: override.options.ruleContents || compiledOptions.ruleContents
