@@ -19,6 +19,8 @@ Install with [npm](https://www.npmjs.com/):
                                   Default: .textlintrc.{json,yaml,js}
       --output-dir                [path:String] output file path that is written of reported result.
       --mode                      [String] build mode: "production" or "development"
+      --kuromojinDicPath          [String] URL of the dictionary of kuromojin.
+                                  Default: output the dictionary file into --output-dir
       
     Metadata Options
 
@@ -35,24 +37,23 @@ Install with [npm](https://www.npmjs.com/):
 
 ### Dictionary of kuromojin
 
-Rules that use [kuromojin](https://github.com/textlint/kuromojin) load a dictionary when the worker runs.
-The default dictionary depends on the version of kuromojin that the rule uses.
+Rules for Japanese text often use [kuromojin](https://github.com/textlint/kuromojin), which loads a dictionary when the worker runs.
+Choose one of the two ways to give the dictionary.
 
-| kuromojin | Default dictionary |
-| --- | --- |
-| 3.1.0 or later | `https://cdn.jsdelivr.net/npm/kuromojin@<version>/dict/kuromojin.dict` |
-| 3.0.x or earlier | `https://cdn.jsdelivr.net/npm/kuromoji@0.1.2/dict` |
+**Output the dictionary file (default).**
+The compiler writes `kuromojin.<hash>.dict` (about 5 MB) next to `textlint-worker.js`.
+Publish both files in the same directory. The worker does not depend on a CDN.
 
-The dictionary of kuromojin 3.1.0 is one file. It is smaller and loads faster, so update kuromojin in your lockfile if it is older.
+**Load the dictionary from a URL.**
+Set `--kuromojinDicPath`, and the compiler writes only `textlint-worker.js`.
+Use it when you can publish only the worker file, for example because another bundler includes the worker.
 
-To use another dictionary, such as a self-hosted one, set the `KUROMOJIN_DIC_PATH` environment variable when you compile the worker.
+    textlint-script-compiler --output-dir ./dist --kuromojinDicPath "https://cdn.jsdelivr.net/npm/kuromojin@<version>/dict/kuromojin.dict"
 
-    KUROMOJIN_DIC_PATH="https://example.com/dict/kuromojin.dict" textlint-script-compiler --output-dir ./dist
-
-kuromojin 3.0.x and earlier can not read `kuromojin.dict`.
-If your rules also use these versions, set the URL of the `dict` directory of kuromoji.js, which every version can read.
-
-Without the environment variable, kuromojin 3.1.0 or later also uses `globalThis.kuromojin.dicPath` of the worker if it is set.
+kuromojin 3.0.x and earlier have no dictionary file to output, and can not read `kuromojin.dict`.
+Rules that use these versions load `https://cdn.jsdelivr.net/npm/kuromoji@0.1.2/dict` by default.
+To use another URL with them, set the URL of the `dict` directory of kuromoji.js, which every version can read.
+The dictionary of 3.1.0 is smaller and loads faster, so update kuromojin in your lockfile if it is older.
 
 ## Demo
 
