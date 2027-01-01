@@ -15,8 +15,7 @@ export const generateWebSite = async (options: generateWebSiteOptions) => {
         outputDir: options.outputDir,
         configFilePath: options.configFilePath,
         cwd: options.cwd,
-        metadata: options.metadata,
-        kuromojinDictionaryUrl: options.kuromojinDictionaryUrl
+        metadata: options.metadata
     });
     // copy template/textchecker-element.esm.js
     fs.copyFileSync(

@@ -12,7 +12,7 @@ const WORKER_URL = "https://example.com/assets/textlint-worker.js";
 const metadata = { name: "test", namespace: "test", homepage: "https://example.com", version: "0.0.0", config: {} };
 
 /** Bundle a module that exports `tokenize` of kuromojin */
-const bundle = async (kuromojinName: string, kuromojinDictionaryUrl?: string) => {
+const bundle = async (kuromojinName: string) => {
     const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "script-compiler-"));
     try {
         const inputFilePath = path.join(dir, "input.js");
@@ -23,8 +23,7 @@ const bundle = async (kuromojinName: string, kuromojinDictionaryUrl?: string) =>
             inputFilePath,
             outputDir,
             mode: "development",
-            metadata,
-            kuromojinDictionaryUrl
+            metadata
         });
         await new Promise<void>((resolve, reject) => {
             webpack(config, (error, stats) => {
@@ -60,6 +59,17 @@ const getFetchedUrls = async (code: string, globals: {} = {}) => {
 
 describe("dictionary of kuromojin", function () {
     this.timeout(60 * 1000);
+    const originalDicPath = process.env.KUROMOJIN_DIC_PATH;
+    beforeEach(() => {
+        delete process.env.KUROMOJIN_DIC_PATH;
+    });
+    after(() => {
+        if (originalDicPath === undefined) {
+            delete process.env.KUROMOJIN_DIC_PATH;
+        } else {
+            process.env.KUROMOJIN_DIC_PATH = originalDicPath;
+        }
+    });
 
     it("outputs the dictionary next to the worker with kuromojin >= 3.1.0", async () => {
         const { code, files } = await bundle("kuromojin");
@@ -73,9 +83,10 @@ describe("dictionary of kuromojin", function () {
         const dicPath = "https://example.com/global.dict";
         assert.deepStrictEqual(await getFetchedUrls(code, { kuromojin: { dicPath } }), [dicPath]);
     });
-    it("loads the dictionary from kuromojinDictionaryUrl, and outputs only the worker", async () => {
+    it("loads the dictionary from KUROMOJIN_DIC_PATH at compile time, and outputs only the worker", async () => {
         const dicPath = "https://example.com/option.dict";
-        const { code, files } = await bundle("kuromojin", dicPath);
+        process.env.KUROMOJIN_DIC_PATH = dicPath;
+        const { code, files } = await bundle("kuromojin");
         assert.deepStrictEqual(await getFetchedUrls(code), [dicPath]);
         assert.deepStrictEqual(files, ["textlint-worker.js"]);
     });
@@ -84,9 +95,10 @@ describe("dictionary of kuromojin", function () {
         assert.ok(code.includes(KUROMOJI_DICTIONARY_URL));
         assert.deepStrictEqual(files, ["textlint-worker.js"]);
     });
-    it("loads the dictionary from kuromojinDictionaryUrl with kuromojin 3.0.x", async () => {
+    it("loads the dictionary from KUROMOJIN_DIC_PATH at compile time with kuromojin 3.0.x", async () => {
         const dicPath = "https://example.com/dict";
-        const { code } = await bundle("kuromojin-3.0", dicPath);
+        process.env.KUROMOJIN_DIC_PATH = dicPath;
+        const { code } = await bundle("kuromojin-3.0");
         assert.ok(code.includes(dicPath));
         assert.ok(!code.includes(KUROMOJI_DICTIONARY_URL));
     });

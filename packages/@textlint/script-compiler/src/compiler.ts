@@ -41,11 +41,12 @@ const hasDefaultDictionary = (module: webpack.NormalModule): boolean => {
 
 /**
  * The code that replaces `process.env.KUROMOJIN_DIC_PATH` in a module of the worker.
+ * A browser has no environment variables, so the value at compile time is used.
  * A worker can have two or more versions of kuromojin, so the code is decided for each module.
  */
-const createDictionaryPathCode = (module: webpack.NormalModule, kuromojinDictionaryUrl?: string): string => {
-    if (kuromojinDictionaryUrl) {
-        return JSON.stringify(kuromojinDictionaryUrl);
+const createDictionaryPathCode = (module: webpack.NormalModule): string => {
+    if (process.env.KUROMOJIN_DIC_PATH) {
+        return JSON.stringify(process.env.KUROMOJIN_DIC_PATH);
     }
     // `undefined` lets kuromojin look at `globalThis.kuromojin.dicPath`, and then at its default dictionary
     return hasDefaultDictionary(module) ? "undefined" : JSON.stringify(KUROMOJI_DICTIONARY_URL);
@@ -56,19 +57,13 @@ interface WebpackConfig {
     outputDir: string;
     mode: "production" | "development";
     metadata: TextlintScriptMetadata;
-    /**
-     * URL of the dictionary of kuromojin. A relative URL is resolved from the URL of the worker.
-     * Default: the dictionary of kuromojin >= 3.1.0 is emitted into `outputDir`.
-     */
-    kuromojinDictionaryUrl?: string;
 }
 
 export const createWebpackConfig = ({
     inputFilePath,
     outputDir,
     mode,
-    metadata,
-    kuromojinDictionaryUrl
+    metadata
 }: WebpackConfig): webpack.Configuration => {
     const experimentalInlining = Boolean(process.env.TEXLINT_COMPILER_INLINING);
     // inline fs.readFile
@@ -99,8 +94,8 @@ export const createWebpackConfig = ({
         type: "asset/resource",
         generator: {
             filename: "kuromojin.[contenthash:8].dict",
-            // The worker loads the dictionary from the URL, so the file is not necessary
-            emit: !kuromojinDictionaryUrl
+            // With KUROMOJIN_DIC_PATH, the worker loads the dictionary from there, so the file is not necessary
+            emit: !process.env.KUROMOJIN_DIC_PATH
         }
     };
     return {
@@ -119,7 +114,7 @@ export const createWebpackConfig = ({
             // https://github.com/textlint/kuromojin injection
             new webpack.DefinePlugin({
                 "process.env.KUROMOJIN_DIC_PATH": webpack.DefinePlugin.runtimeValue(({ module }) =>
-                    createDictionaryPathCode(module, kuromojinDictionaryUrl)
+                    createDictionaryPathCode(module)
                 ),
                 "process.env.TEXTLINT_SCRIPT_METADATA": JSON.stringify(metadata)
             }),
@@ -176,11 +171,6 @@ export type compileOptions = {
     outputDir: string;
     mode: "production" | "development";
     metadata: Omit<TextlintScriptMetadata, "config">;
-    /**
-     * URL of the dictionary of kuromojin. A relative URL is resolved from the URL of the worker.
-     * Default: the dictionary of kuromojin >= 3.1.0 is emitted into `outputDir`.
-     */
-    kuromojinDictionaryUrl?: string;
 } & CodeGeneraterOptions;
 
 export const loadTextlintrc = async (options: CodeGeneraterOptions) => {
@@ -245,8 +235,7 @@ export const compile = async (options: compileOptions) => {
             metadata: {
                 ...options.metadata,
                 config: rawConfig
-            },
-            kuromojinDictionaryUrl: options.kuromojinDictionaryUrl
+            }
         });
         webpack(config, (error: null | (Error & { details?: string }), stats?: Stats) => {
             if (error) {

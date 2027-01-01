@@ -19,8 +19,6 @@ Install with [npm](https://www.npmjs.com/):
                                   Default: .textlintrc.{json,yaml,js}
       --output-dir                [path:String] output file path that is written of reported result.
       --mode                      [String] build mode: "production" or "development"
-      --kuromojinDictionaryUrl    [String] URL of the dictionary of kuromojin.
-                                  Default: output the dictionary file into --output-dir
       
     Metadata Options
 
@@ -45,10 +43,13 @@ The compiler writes `kuromojin.<hash>.dict` (about 5 MB) next to `textlint-worke
 Publish both files in the same directory. The worker does not depend on a CDN.
 
 **Load the dictionary from a URL.**
-Set `--kuromojinDictionaryUrl`, and the compiler writes only `textlint-worker.js`.
+Set the `KUROMOJIN_DIC_PATH` environment variable of kuromojin when you compile the worker.
+The compiler puts the value in the worker, and writes only `textlint-worker.js`.
 Use it when you can publish only the worker file, for example because another bundler includes the worker.
 
-    textlint-script-compiler --output-dir ./dist --kuromojinDictionaryUrl "https://cdn.jsdelivr.net/npm/kuromojin@<version>/dict/kuromojin.dict"
+    KUROMOJIN_DIC_PATH="https://cdn.jsdelivr.net/npm/kuromojin@<version>/dict/kuromojin.dict" textlint-script-compiler --output-dir ./dist
+
+The value has to be a URL that the worker can load. If you set a local file path for Node.js in this variable, unset it when you compile.
 
 kuromojin 3.0.x and earlier have no dictionary file to output, and can not read `kuromojin.dict`.
 Rules that use these versions load `https://cdn.jsdelivr.net/npm/kuromoji@0.1.2/dict` by default.
