@@ -176,7 +176,8 @@ export const attachToTextArea = ({
                     id: `${message.ruleId}::${range[0]}-${range[1]}`,
                     message: message.message,
                     messageRuleId: message.ruleId,
-                    fixable: Boolean(message.fix)
+                    fixable: Boolean(message.fix),
+                    suggestions: message.suggestions
                 };
                 let dismissTimerId: null | any = null;
                 return {
@@ -206,6 +207,17 @@ export const attachToTextArea = ({
                                     const fixResults = await lintEngine.fixText({
                                         text,
                                         messages: [message]
+                                    });
+                                    await updateText(fixResults.output, card);
+                                },
+                                async onApplySuggestion({ id }) {
+                                    const suggestion = message.suggestions?.find((item) => item.id === id);
+                                    if (!suggestion) {
+                                        return;
+                                    }
+                                    const fixResults = await lintEngine.fixText({
+                                        text,
+                                        messages: [{ ...message, fix: suggestion.fix }]
                                     });
                                     await updateText(fixResults.output, card);
                                 },

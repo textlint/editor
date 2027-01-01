@@ -9,6 +9,14 @@ export type TextCheckerCard = {
     message: string;
     messageRuleId: string;
     fixable: boolean;
+    /**
+     * Alternatives that the rule suggests. The user selects one of them
+     */
+    suggestions?: readonly TextCheckerCardSuggestion[];
+};
+export type TextCheckerCardSuggestion = {
+    id: string;
+    message: string;
 };
 export type TextCheckerCardRect = {
     left: number;
@@ -19,6 +27,7 @@ export type TextCheckerCardRect = {
 
 export type TextCheerHandlers = {
     onFixText?: () => void;
+    onApplySuggestion?: (suggestion: TextCheckerCardSuggestion) => void;
     onFixAll?: () => void;
     onFixRule?: () => void;
     onIgnore?: () => void;
@@ -244,6 +253,15 @@ export class TextCheckerPopupElement extends HTMLElement {
                 : {
                       message: state.card.message
                   },
+            ...(state.card.suggestions ?? []).map((suggestion) => {
+                return {
+                    label: html`${suggestion.message}`,
+                    onClick: () => {
+                        state.handlers?.onApplySuggestion?.(suggestion);
+                    },
+                    icon: fixIcon
+                };
+            }),
             ...(state.card.fixable
                 ? [
                       {

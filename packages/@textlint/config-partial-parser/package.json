@@ -42,9 +42,9 @@
         "trailingComma": "none"
     },
     "dependencies": {
-        "@textlint/config-loader": "^15.0.1",
-        "@textlint/kernel": "^15.0.1",
-        "@textlint/utils": "^15.0.1"
+        "@textlint/config-loader": "^16.2.6",
+        "@textlint/kernel": "^16.2.6",
+        "@textlint/utils": "^16.2.6"
     },
     "devDependencies": {
         "@types/mocha": "^10.0.10",

@@ -116,6 +116,8 @@ The response has a [TextlintResult](https://github.com/textlint/textlint/blob/ma
 { command: "lint:result", id: "1", result: { filePath, messages } }
 ```
 
+`messages[].fix` is the automatic fix. `messages[].suggestions` are alternatives that a user selects, and `fix` does not apply them.
+
 ### `fix`
 
 It has the same properties as `lint`. The response has a `TextlintFixResult`, and `result.output` is the fixed text.
