@@ -17,18 +17,11 @@ Install with [npm](https://www.npmjs.com/):
 
 ## Note
 
-This component used textlint-editor scripts that is web worker script.
-textlint-editor scripts is build by @textlint/script-compiler.
+[index.ts](./index.ts) uses the Web Worker script that [@textlint/script-compiler](https://github.com/textlint/editor/tree/master/packages/@textlint/script-compiler) generates.
 
 ## Changelog
 
 See [Releases page](https://github.com/textlint/editor/releases).
-
-## Running tests
-
-Install devDependencies and Run `npm test`:
-
-    npm test
 
 ## Contributing
 

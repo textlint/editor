@@ -72,7 +72,6 @@ textlint-website-generator --output-dir ./dist
 2. **Template Generation**: It creates an HTML page with:
    - An interactive textarea for text input
    - Integration with `textchecker-element` for real-time linting
-   - Support for the textlint-editor browser extension
 
 3. **Output**: The generator produces:
    - `index.html` - The main webpage
@@ -135,19 +134,9 @@ packages/@textlint/website-generator/
 └── lib/                    # Compiled JavaScript output
 ```
 
-## Integration with textlint-editor
-
-The generated website can work with the [textlint-editor browser extension](https://github.com/textlint/editor) for enhanced functionality. Users can install custom rule scripts using the "Install" button on the generated page. 
-
 ## Changelog
 
 See [Releases page](https://github.com/textlint/editor/releases).
-
-## Running tests
-
-Install devDependencies and Run `npm test`:
-
-    npm test
 
 ## Contributing
 

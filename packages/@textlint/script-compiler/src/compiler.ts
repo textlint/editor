@@ -2,8 +2,6 @@ import * as fs from "fs";
 import path from "path";
 import webpack, { Stats } from "webpack";
 import type { TextlintScriptMetadata } from "@textlint/script-parser";
-// @ts-ignore
-import rimraf from "rimraf";
 import NodePolyfillPlugin from "node-polyfill-webpack-plugin";
 // @ts-ignore
 import TerserPlugin from "terser-webpack-plugin";
@@ -255,6 +253,6 @@ export const compile = async (options: compileOptions) => {
             resolve();
         });
     }).finally(() => {
-        return rimraf.sync(tempDir);
+        return fs.promises.rm(tempDir, { recursive: true, force: true });
     });
 };

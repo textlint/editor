@@ -214,8 +214,4 @@ export async function run(workerUrl: string) {
         .join("\n")}
 </ul>`;
     document.querySelector("#metadata")?.append(metadataDiv);
-    // install - textlint-editor extension will hook it
-    document.querySelector("#install")?.addEventListener("click", () => {
-        window.open("textlint-worker.js", "_blank");
-    });
 }

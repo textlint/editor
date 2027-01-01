@@ -1,136 +1,59 @@
 # @textlint/editor
 
-textlint editor is privacy first linting tool on your browser.
+Tools to run [textlint](https://github.com/textlint/textlint) in a browser with your own rules.
+
+- Privacy first: the text is linted in the browser. It is not sent to a server.
+- Your own rules: the output is generated from your `.textlintrc`.
 
 ## Usage
 
-1. Install Web Extensions
-    - [x] Chrome: <https://chrome.google.com/webstore/detail/textlint-editor/gfhlfpnpjokocfohicmfbgjneiipfeil>
-    - [x] ~Firefox: <https://addons.mozilla.org/ja/firefox/addon/textlint-editor/>~ See [#61](https://github.com/textlint/editor/issues/61)
-2. Install your favorites textlint worker scripts
-    - Example textlint worker scripts:
-    - <https://azu.github.io/textlintrc/>
-    - <https://textlint-ja.github.io/textlint-rule-preset-japanese/>
-    - <https://textlint-ja.github.io/textlint-rule-preset-ja-technical-writing/>
-3. Finally, you can linting any supported textarea with your textlint worker script
+### Use textlint in your web page or application
 
-:memo: @textlint/editor web extension hook the access of `https://*/*/textlint-worker.js`. If you navigate
-to `https://*/*/textlint-worker.js`, the web extension open installation dialog like Greasemonkey Extension.
+[@textlint/script-compiler](packages/@textlint/script-compiler) compiles textlint, your `.textlintrc`, and its rules into a Web Worker script.
 
-:memo: You want to use your customized rule, please use <https://github.com/textlint/editor-script-template>.
+    npm install --save-dev @textlint/script-compiler
+    npx textlint-script-compiler --output-dir ./dist
 
-## Supports textarea
+Your code sends a text to the worker, and receives the lint result.
+See [the README of @textlint/script-compiler](packages/@textlint/script-compiler#worker-api) for the messages.
 
-- [x] textarea
-- [ ] contenteditable
-- [ ] Google Docs
-- [ ] Twitter
-- [ ] Medium
-- [ ] Wordpress
-- [ ] CodeMirror
-- [ ] ACE
+### Create a website to try your rules
 
-If you want to support new textarea, please create an issues or pull request
-to [textchecker-element](./packages/textchecker-element).
+[@textlint/website-generator](packages/@textlint/website-generator) generates a website with the worker and a text editor.
 
-## Purpose
+    npm install --save-dev @textlint/website-generator
+    npx textlint-website-generator --output-dir ./dist
 
-- Privacy first
-    - Offline works
-- Create own textlint that is bundled with own configuration
-    - Optimize your needs
-    - [@textlint/script-compiler](packages/@textlint/script-compiler) is code generator
+Examples:
 
-[Grammarly](https://grammarly.com/) and [Microsoft Editor](https://www.microsoft.com/microsoft-365/microsoft-editor) is
-useful and high-quality linting tools, but these require network access, and you must pass your text to their server.
+- <https://azu.github.io/textlintrc/>
+- <https://textlint-ja.github.io/textlint-rule-preset-japanese/>
+- <https://textlint-ja.github.io/textlint-rule-preset-ja-technical-writing/>
 
-[textlint](https://github.com/textlint/textlint) can be works at offline. Because, textlint is written by JavaScript,
-textlint rules are also written by JavaScript.
+[textlint/editor-script-template](https://github.com/textlint/editor-script-template) is a template repository.
 
-However, textlint is pluggable linting tools and textlint can not provide recommended/default ruleset.
+## Packages
 
-@textlint/editor project resolve this issue using [@textlint/script-compiler](packages/@textlint/script-compiler) that
-generate optimized code from your textlint configuration.
+| Package | Description |
+| --- | --- |
+| [@textlint/script-compiler](packages/@textlint/script-compiler) | Compiles `.textlintrc` and the rules into a Web Worker script |
+| [@textlint/website-generator](packages/@textlint/website-generator) | Generates a website with the worker and a text editor |
+| [textchecker-element](packages/textchecker-element) | Shows lint errors on a `<textarea>` |
+| [@textlint/script-parser](packages/@textlint/script-parser) | Reads the metadata of a generated worker script |
+| [@textlint/config-inliner](packages/@textlint/config-inliner) | Embeds the files that `.textlintrc` refers to. Used by script-compiler |
+| [@textlint/config-partial-parser](packages/@textlint/config-partial-parser) | Parses `.textlintrc` without loading the rules. Used by script-compiler |
 
-![Architecture](docs/resources/textlint_editor.png)
+## Development
 
-<!-- https://excalidraw.com/#json=5173529272123392,zEJpgAvspIPHh-IExwh69w -->
+This repository uses [pnpm](https://pnpm.io/).
 
-For example, WebExtension download own optimized textlint that is generated
-code [@textlint/script-compiler](packages/@textlint/script-compiler), and use it for linting.
+    pnpm install
+    pnpm run build
 
-So, we can focus on the compiler and frontend of editor.
+To start the development server of the text editor:
 
-## Develop
-
-Install with yarn and build before editing files.
-
-    yarn install
-    yarn run build
-    cd packages/you want to edit
-
-### Develop web extension
-
-    yarn install
-    yarn run build
-    cd packages/webextension
-    yarn dev chrome # yarn dev firefox
-
-## Architecture
-
-- FrontEnd
-    - [textchecker-element](packages/textchecker-element) is general web component implementation.
-    - Injectable code
-    - View
-    - multiple implementations
-    - For VSCode, TextArea, Google Docs
-- BackEnd
-    - Web Extension: background.js
-    - Server: API server
-    - Web Worker: thread
-    - spellchecker backend api
-
-FrontEnd and BackEnd is separated.
-
-### WebComponent
-
-Avoid side-effect on website.
-
-- TextChecker
-- Controller
-- Portal Overlay
-
-### Compiler target
-
-[@textlint/script-compiler](packages/@textlint/script-compiler) generate bundled JavaScript code.
-
-Compiler compilertextlint + rule + textlintrc into a single library code.
-
-- Chrome Extension code
-    - chrome.storage.local for cache
-    - libraryTarget:
-- Web Worker code
-    - kvstorage cache
-    - libraryTarget: self
-- Main Thread code(just web)
-    - kvstorage cache
-    - libraryTarget: web
-
-Also, We can provide [@textlint/script-compiler](packages/@textlint/script-compiler) as a service
-using [codesandbox](https://codesandbox.io)
-
-### API
-
-The library has some API
-
-- update(config): Promise<void>
-    - dynamic update textlintrc config
-- lint({text:string}): { range: [number, number], message: string, suggestions: suggesionItem[] };
-- fix({ range: [number,number] }): string;
-- suggest({ range: [number, numbe })`
-    - missing parts of textlint
-- `ignore({ word:string }): Promise<void>`
-    - [textlint-filter-rule-allowlist](https://github.com/textlint/textlint-filter-rule-allowlist) configuration?
+    cd packages/textchecker-element
+    pnpm run dev
 
 ## Changelog
 
@@ -138,9 +61,8 @@ See [Releases page](https://github.com/textlint/editor/releases).
 
 ## Running tests
 
-Install devDependencies and Run `npm test`:
-
-    npm test
+    pnpm install
+    pnpm test
 
 ## Contributing
 
