@@ -47,7 +47,7 @@ BrowserDictionaryLoader.prototype = Object.create(DictionaryLoader.prototype);
  */
 BrowserDictionaryLoader.prototype.loadArrayBuffer = async function (url, callback) {
     // https://github.com/takuyaa/kuromoji.js/issues/37
-    const fixedURL = url.replace("https:/", "https://");
+    const fixedURL = url.replace(/^(https?):\/+/, "$1://");
     const dictionaryStorage = await openStorage("kuromoji");
     const cachedDictBuffer = await dictionaryStorage.get(fixedURL);
     if (cachedDictBuffer) {

@@ -33,6 +33,27 @@ Install with [npm](https://www.npmjs.com/):
     Examples
       $ textlint-script-compiler --output-dir ./dist --metadataName "test" --metadataNamespace "https://example.com"
 
+### Dictionary of kuromojin
+
+Rules that use [kuromojin](https://github.com/textlint/kuromojin) load a dictionary when the worker runs.
+The default dictionary depends on the version of kuromojin that the rule uses.
+
+| kuromojin | Default dictionary |
+| --- | --- |
+| 3.1.0 or later | `https://cdn.jsdelivr.net/npm/kuromojin@<version>/dict/kuromojin.dict` |
+| 3.0.x or earlier | `https://cdn.jsdelivr.net/npm/kuromoji@0.1.2/dict` |
+
+The dictionary of kuromojin 3.1.0 is one file. It is smaller and loads faster, so update kuromojin in your lockfile if it is older.
+
+To use another dictionary, such as a self-hosted one, set the `KUROMOJIN_DIC_PATH` environment variable when you compile the worker.
+
+    KUROMOJIN_DIC_PATH="https://example.com/dict/kuromojin.dict" textlint-script-compiler --output-dir ./dist
+
+kuromojin 3.0.x and earlier can not read `kuromojin.dict`.
+If your rules also use these versions, set the URL of the `dict` directory of kuromoji.js, which every version can read.
+
+Without the environment variable, kuromojin 3.1.0 or later also uses `globalThis.kuromojin.dicPath` of the worker if it is set.
+
 ## Demo
 
     yarn run compile:textlint

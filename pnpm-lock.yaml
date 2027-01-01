@@ -210,6 +210,12 @@ importers:
       '@types/webpack':
         specifier: ^5.28.5
         version: 5.28.5(@swc/core@1.13.5(@swc/helpers@0.5.17))
+      kuromojin:
+        specifier: ^3.1.0
+        version: 3.1.0
+      kuromojin-3.0:
+        specifier: npm:kuromojin@3.0.2
+        version: kuromojin@3.0.2
       mocha:
         specifier: ^11.7.0
         version: 11.7.4
@@ -5113,8 +5119,11 @@ packages:
   kuromoji@0.1.2:
     resolution: {integrity: sha512-V0dUf+C2LpcPEXhoHLMAop/bOht16Dyr+mDiIE39yX3vqau7p80De/koFqpiTcL1zzdZlc3xuHZ8u5gjYRfFaQ==}
 
-  kuromojin@3.0.1:
-    resolution: {integrity: sha512-E4rLmbTid8ZGH8Fw421UXvfgCe0IXGFKhUw/IosBVW6ootxVGKGbtb0UPQAvPswgsXX/8UuPiE+amz1NN11Uzg==}
+  kuromojin@3.0.2:
+    resolution: {integrity: sha512-rLv5XGZZyiFyZ/4yNwHDxMGPIs0uSdT1d8tc8q5JVUPTMDQlO58ekj1OPpreHTOksRBNny9ODJ2FKt32HIWzbQ==}
+
+  kuromojin@3.1.0:
+    resolution: {integrity: sha512-czp55A9IINhX8uGjD5zE9IKr+/oy4q8mUtUQi/xUkUkE93ER3COB92PONzX0CHiY4mrzjyuPeTg2swn7mUWEkg==}
 
   launch-editor@2.11.1:
     resolution: {integrity: sha512-SEET7oNfgSaB6Ym0jufAdCeo3meJVeCaaDyzRygy0xsp2BFKCprcfHljTq4QkzTLUxEKkFK6OK4811YM2oSrRg==}
@@ -11381,7 +11390,7 @@ snapshots:
 
   analyze-desumasu-dearu@5.0.2:
     dependencies:
-      kuromojin: 3.0.1
+      kuromojin: 3.1.0
 
   ansi-colors@4.1.3: {}
 
@@ -13456,11 +13465,13 @@ snapshots:
       doublearray: 0.0.2
       zlibjs: 0.3.1
 
-  kuromojin@3.0.1:
+  kuromojin@3.0.2:
     dependencies:
       '@kvs/env': 2.2.0
       kuromoji: 0.1.2
       lru_map: 0.4.1
+
+  kuromojin@3.1.0: {}
 
   launch-editor@2.11.1:
     dependencies:
@@ -15695,7 +15706,7 @@ snapshots:
 
   textlint-rule-ja-no-abusage@3.0.0:
     dependencies:
-      kuromojin: 3.0.1
+      kuromojin: 3.1.0
       morpheme-match-textlint: 2.0.6
       textlint-rule-prh: 5.3.0
 
@@ -15707,7 +15718,7 @@ snapshots:
   textlint-rule-ja-no-redundant-expression@4.0.1:
     dependencies:
       '@textlint/regexp-string-matcher': 1.1.1
-      kuromojin: 3.0.1
+      kuromojin: 3.1.0
       morpheme-match: 2.0.4
       morpheme-match-all: 2.0.5
       textlint-rule-helper: 2.5.0
@@ -15716,11 +15727,11 @@ snapshots:
   textlint-rule-ja-no-successive-word@2.0.1:
     dependencies:
       '@textlint/regexp-string-matcher': 1.1.1
-      kuromojin: 3.0.1
+      kuromojin: 3.1.0
 
   textlint-rule-ja-no-weak-phrase@2.0.0:
     dependencies:
-      kuromojin: 3.0.1
+      kuromojin: 3.1.0
       morpheme-match: 2.0.4
       morpheme-match-all: 2.0.5
 
@@ -15742,38 +15753,38 @@ snapshots:
 
   textlint-rule-max-ten@5.0.0:
     dependencies:
-      kuromojin: 3.0.1
+      kuromojin: 3.1.0
       sentence-splitter: 5.0.0
       textlint-rule-helper: 2.5.0
       textlint-util-to-string: 3.3.4
 
   textlint-rule-no-double-negative-ja@2.0.1:
     dependencies:
-      kuromojin: 3.0.1
+      kuromojin: 3.1.0
 
   textlint-rule-no-doubled-conjunction@3.0.0:
     dependencies:
-      kuromojin: 3.0.1
+      kuromojin: 3.1.0
       sentence-splitter: 5.0.0
       textlint-rule-helper: 2.5.0
 
   textlint-rule-no-doubled-conjunctive-particle-ga@3.0.0:
     dependencies:
-      kuromojin: 3.0.1
+      kuromojin: 3.1.0
       sentence-splitter: 5.0.0
       textlint-rule-helper: 2.5.0
       textlint-util-to-string: 3.3.4
 
   textlint-rule-no-doubled-joshi@5.1.1:
     dependencies:
-      kuromojin: 3.0.1
+      kuromojin: 3.1.0
       sentence-splitter: 5.0.0
       textlint-rule-helper: 2.5.0
       textlint-util-to-string: 3.3.4
 
   textlint-rule-no-dropping-the-ra@3.0.0:
     dependencies:
-      kuromojin: 3.0.1
+      kuromojin: 3.1.0
       textlint-rule-helper: 2.5.0
 
   textlint-rule-no-exclamation-question-mark@1.1.0:

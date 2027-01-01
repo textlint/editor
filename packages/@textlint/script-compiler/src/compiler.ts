@@ -27,6 +27,31 @@ export function validateTextlintScriptMetadata(metadata: {}): asserts metadata i
     });
 }
 
+// The dictionary of kuromoji.js. Every version of kuromojin can read it.
+const KUROMOJI_DICTIONARY_URL = "https://cdn.jsdelivr.net/npm/kuromoji@0.1.2/dict";
+
+/**
+ * kuromojin 3.1.0 and later have a default dictionary in the package.
+ * patch/kuromojin-default-dictionary-loader.js replaces its path with a URL of the CDN.
+ */
+const hasDefaultDictionary = (module: webpack.NormalModule): boolean => {
+    const packageJson: any = module.resourceResolveData?.descriptionFileData;
+    return packageJson?.name === "kuromojin" && Boolean(packageJson.browser?.["./lib/defaultDictionaryPath.js"]);
+};
+
+/**
+ * The code that replaces `process.env.KUROMOJIN_DIC_PATH` in a module of the worker.
+ * A worker can have two or more versions of kuromojin, so the code is decided for each module.
+ */
+const createDictionaryPathCode = (module: webpack.NormalModule): string => {
+    const userDictionaryPath = process.env.KUROMOJIN_DIC_PATH;
+    if (userDictionaryPath) {
+        return JSON.stringify(userDictionaryPath);
+    }
+    // `undefined` lets kuromojin look at `globalThis.kuromojin.dicPath`, and then at its default dictionary
+    return hasDefaultDictionary(module) ? "undefined" : JSON.stringify(KUROMOJI_DICTIONARY_URL);
+};
+
 interface WebpackConfig {
     inputFilePath: string;
     outputDir: string;
@@ -64,6 +89,11 @@ export const createWebpackConfig = ({
             }
         }
     };
+    // kuromojin >= 3.1.0
+    const kuromojinDefaultDictionaryRule = {
+        test: /[\\/]kuromojin[\\/]lib[\\/]defaultDictionaryPath\.browser\.mjs$/,
+        use: path.join(__dirname, "../patch/kuromojin-default-dictionary-loader.js")
+    };
     return {
         mode: mode,
         devtool: false,
@@ -77,10 +107,11 @@ export const createWebpackConfig = ({
             hashFunction: "xxhash64"
         },
         plugins: [
-            // https://github.com/azu/kuromojin injection
-            // 1.x 2.x supports
+            // https://github.com/textlint/kuromojin injection
             new webpack.DefinePlugin({
-                "process.env.KUROMOJIN_DIC_PATH": JSON.stringify("https://cdn.jsdelivr.net/npm/kuromoji@0.1.2/dict"),
+                "process.env.KUROMOJIN_DIC_PATH": webpack.DefinePlugin.runtimeValue(({ module }) =>
+                    createDictionaryPathCode(module)
+                ),
                 "process.env.TEXTLINT_SCRIPT_METADATA": JSON.stringify(metadata)
             }),
             // kuromoji patch
@@ -101,7 +132,7 @@ export const createWebpackConfig = ({
             new NodePolyfillPlugin({})
         ],
         module: {
-            rules: experimentalInlining ? [fsInliningRule] : []
+            rules: [kuromojinDefaultDictionaryRule, ...(experimentalInlining ? [fsInliningRule] : [])]
         },
         optimization: {
             minimize: true,
