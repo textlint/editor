@@ -33,6 +33,17 @@ Install with [npm](https://www.npmjs.com/):
     Examples
       $ textlint-script-compiler --output-dir ./dist --metadataName "test" --metadataNamespace "https://example.com"
 
+### Dictionary of kuromojin
+
+Rules that use [kuromojin](https://github.com/textlint/kuromojin), such as many rules for Japanese, need its dictionary.
+By default, the dictionary is output into `--output-dir` as `kuromojin.<hash>.dict`. Publish it in the same directory as `textlint-worker.js`.
+
+To load the dictionary from a URL such as a CDN instead, set `KUROMOJIN_DIC_PATH` when you compile. The dictionary file is not output.
+
+    KUROMOJIN_DIC_PATH="https://cdn.jsdelivr.net/npm/kuromojin@<version>/dict/kuromojin.dict" textlint-script-compiler --output-dir ./dist
+
+kuromojin 3.1.0 or later is required.
+
 ## Demo
 
     yarn run compile:textlint

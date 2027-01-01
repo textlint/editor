@@ -30,15 +30,14 @@
   },
   "files": [
     "bin/",
-    "lib/",
-    "patch/"
+    "lib/"
   ],
   "scripts": {
     "build": "tsc -p .",
     "clean": "rimraf lib/",
     "prettier": "prettier --write \"**/*.{js,jsx,ts,tsx,css}\"",
     "prepublish": "npm run --if-present build",
-    "test": "npm run build:example",
+    "test": "mocha \"test/**/*.ts\" && npm run build:example",
     "watch": "tsc -p . --watch",
     "prebuild:example": "npm run build",
     "build:example": "node ./bin/cmd.js --outputDir ./example/ --metadataName test --metadataNamespace example.com"
@@ -56,7 +55,6 @@
     "@textlint/config-partial-parser": "workspace:*",
     "@textlint/kernel": "^15.0.1",
     "@textlint/module-interop": "^15.0.1",
-    "@textlint/runtime-helper": "workspace:*",
     "@textlint/script-parser": "workspace:*",
     "@textlint/textlint-plugin-markdown": "^15.0.1",
     "@textlint/textlint-plugin-text": "^15.0.1",
@@ -74,6 +72,8 @@
     "@types/mocha": "^10.0.10",
     "@types/node": "^24.0.3",
     "@types/webpack": "^5.28.5",
+    "kuromojin": "^3.1.0",
+    "kuromojin-3.0": "npm:kuromojin@3.0.2",
     "mocha": "^11.7.0",
     "prettier": "^3.6.0",
     "textlint-rule-no-dropping-the-ra": "^3.0.0",

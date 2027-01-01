@@ -77,6 +77,7 @@ textlint-website-generator --output-dir ./dist
 3. **Output**: The generator produces:
    - `index.html` - The main webpage
    - `textlint-worker.js` - Compiled textlint rules as a web worker
+   - `kuromojin.<hash>.dict` - Dictionary for the rules that use [kuromojin](https://github.com/textlint/kuromojin) 3.1.0 or later. To load it from a URL instead, see [Dictionary of kuromojin](https://github.com/textlint/editor/tree/master/packages/@textlint/script-compiler#dictionary-of-kuromojin)
    - `textchecker-element.esm.js` - UI component for text checking
 
 ## Configuration

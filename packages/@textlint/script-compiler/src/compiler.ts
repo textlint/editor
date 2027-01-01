@@ -27,6 +27,34 @@ export function validateTextlintScriptMetadata(metadata: {}): asserts metadata i
     });
 }
 
+/**
+ * Report an error for kuromojin < 3.1.0.
+ * These versions have no dictionary that webpack can output, so every lint would fail when the worker runs.
+ */
+class UnsupportedKuromojinPlugin {
+    apply(compiler: webpack.Compiler) {
+        compiler.hooks.compilation.tap("UnsupportedKuromojinPlugin", (compilation) => {
+            compilation.hooks.finishModules.tap("UnsupportedKuromojinPlugin", (modules) => {
+                const unsupportedVersions = new Set<string>();
+                for (const module of modules) {
+                    const packageJson: any = (module as webpack.NormalModule).resourceResolveData?.descriptionFileData;
+                    if (packageJson?.name === "kuromojin" && !packageJson.browser?.["./lib/defaultDictionaryPath.js"]) {
+                        unsupportedVersions.add(packageJson.version);
+                    }
+                }
+                for (const version of unsupportedVersions) {
+                    compilation.errors.push(
+                        new webpack.WebpackError(
+                            `kuromojin@${version} is not supported. Update kuromojin to 3.1.0 or later. ` +
+                                `If a rule depends on an older version, use "overrides" of your package manager.`
+                        )
+                    );
+                }
+            });
+        });
+    }
+}
+
 interface WebpackConfig {
     inputFilePath: string;
     outputDir: string;
@@ -64,6 +92,15 @@ export const createWebpackConfig = ({
             }
         }
     };
+    const kuromojinDictionaryRule = {
+        test: /[\\/]kuromojin\.dict$/,
+        type: "asset/resource",
+        generator: {
+            filename: "kuromojin.[contenthash:8].dict",
+            // With KUROMOJIN_DIC_PATH, the worker loads the dictionary from there, so the file is not necessary
+            emit: !process.env.KUROMOJIN_DIC_PATH
+        }
+    };
     return {
         mode: mode,
         devtool: false,
@@ -77,17 +114,13 @@ export const createWebpackConfig = ({
             hashFunction: "xxhash64"
         },
         plugins: [
-            // https://github.com/azu/kuromojin injection
-            // 1.x 2.x supports
             new webpack.DefinePlugin({
-                "process.env.KUROMOJIN_DIC_PATH": JSON.stringify("https://cdn.jsdelivr.net/npm/kuromoji@0.1.2/dict"),
+                // A browser has no environment variables, so the value at compile time is used.
+                // If it is not set, kuromojin loads its dictionary that webpack outputs next to the worker.
+                "process.env.KUROMOJIN_DIC_PATH": JSON.stringify(process.env.KUROMOJIN_DIC_PATH),
                 "process.env.TEXTLINT_SCRIPT_METADATA": JSON.stringify(metadata)
             }),
-            // kuromoji patch
-            new webpack.NormalModuleReplacementPlugin(
-                /kuromoji\/src\/loader\/BrowserDictionaryLoader\.js/,
-                path.join(__dirname, "../patch/kuromoji.js")
-            ),
+            new UnsupportedKuromojinPlugin(),
             new webpack.BannerPlugin({
                 banner: `textlinteditor:@@@ ${JSON.stringify(metadata)} @@@`
             }),
@@ -101,7 +134,7 @@ export const createWebpackConfig = ({
             new NodePolyfillPlugin({})
         ],
         module: {
-            rules: experimentalInlining ? [fsInliningRule] : []
+            rules: [kuromojinDictionaryRule, ...(experimentalInlining ? [fsInliningRule] : [])]
         },
         optimization: {
             minimize: true,
