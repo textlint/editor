@@ -38,7 +38,7 @@
     "clean": "rimraf lib/",
     "prettier": "prettier --write \"**/*.{js,jsx,ts,tsx,css}\"",
     "prepublish": "npm run --if-present build",
-    "test": "npm run build:example",
+    "test": "mocha \"test/**/*.ts\" && npm run build:example",
     "watch": "tsc -p . --watch",
     "prebuild:example": "npm run build",
     "build:example": "node ./bin/cmd.js --outputDir ./example/ --metadataName test --metadataNamespace example.com"
