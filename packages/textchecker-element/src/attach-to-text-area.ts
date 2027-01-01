@@ -139,7 +139,9 @@ export const attachToTextArea = ({
         targetElement: textAreaElement,
         hoverPadding: 20,
         onLeave() {
-            dismissCards();
+            // `mouseleave` of the textarea comes before `mouseenter` of the popup.
+            // Wait for it. Otherwise, the popup closes when the mouse moves to it and the textarea has no focus.
+            setTimeout(dismissCards, 500);
         }
     });
     textAreaElement.before(textChecker);
@@ -200,7 +202,8 @@ export const attachToTextArea = ({
                                     rectItem.top +
                                     rectItem.height,
                                 left: rectItem.boxAbsoluteX + rectItem.left,
-                                width: rectItem.width
+                                width: rectItem.width,
+                                height: rectItem.height
                             },
                             handlers: {
                                 async onFixText() {
@@ -210,8 +213,8 @@ export const attachToTextArea = ({
                                     });
                                     await updateText(fixResults.output, card);
                                 },
-                                async onApplySuggestion({ id }) {
-                                    const suggestion = message.suggestions?.find((item) => item.id === id);
+                                async onApplySuggestion(suggestionIndex) {
+                                    const suggestion = message.suggestions?.[suggestionIndex];
                                     if (!suggestion) {
                                         return;
                                     }
@@ -243,6 +246,7 @@ export const attachToTextArea = ({
                                         text,
                                         message
                                     });
+                                    textCheckerPopup.dismissCard(card);
                                     await updateOrClearAnnotationsIfFailed();
                                 },
                                 onSeeDocument() {

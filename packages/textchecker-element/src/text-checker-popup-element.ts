@@ -12,11 +12,7 @@ export type TextCheckerCard = {
     /**
      * Alternatives that the rule suggests. The user selects one of them
      */
-    suggestions?: readonly TextCheckerCardSuggestion[];
-};
-export type TextCheckerCardSuggestion = {
-    id: string;
-    message: string;
+    suggestions?: readonly { message: string }[];
 };
 export type TextCheckerCardRect = {
     left: number;
@@ -27,7 +23,7 @@ export type TextCheckerCardRect = {
 
 export type TextCheerHandlers = {
     onFixText?: () => void;
-    onApplySuggestion?: (suggestion: TextCheckerCardSuggestion) => void;
+    onApplySuggestion?: (suggestionIndex: number) => void;
     onFixAll?: () => void;
     onFixRule?: () => void;
     onIgnore?: () => void;
@@ -253,11 +249,11 @@ export class TextCheckerPopupElement extends HTMLElement {
                 : {
                       message: state.card.message
                   },
-            ...(state.card.suggestions ?? []).map((suggestion) => {
+            ...(state.card.suggestions ?? []).map((suggestion, index) => {
                 return {
                     label: html`${suggestion.message}`,
                     onClick: () => {
-                        state.handlers?.onApplySuggestion?.(suggestion);
+                        state.handlers?.onApplySuggestion?.(index);
                     },
                     icon: fixIcon
                 };
@@ -380,6 +376,15 @@ export class TextCheckerPopupElement extends HTMLElement {
         }px; left: ${rect.left - itemPadding}px;`;
         this.overlay.setAttribute("style", style);
         render(cardContent, this.overlay);
+        // If the popup does not fit below the text, show it above the text
+        const viewportHeight = document.documentElement.clientHeight;
+        const popupHeight = this.overlay.getBoundingClientRect().height;
+        if (rect.top + popupHeight > viewportHeight) {
+            const topAboveText = rect.top - (rect.height ?? 0) - popupHeight;
+            this.overlay.style.top = `${Math.max(0, topAboveText)}px`;
+            this.overlay.style.maxHeight = `${viewportHeight}px`;
+            this.overlay.style.overflowY = "auto";
+        }
     };
 }
 
