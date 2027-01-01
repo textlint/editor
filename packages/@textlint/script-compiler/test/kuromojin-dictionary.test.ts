@@ -6,7 +6,6 @@ import * as vm from "vm";
 import webpack from "webpack";
 import { createWebpackConfig } from "../src/compiler";
 
-const KUROMOJI_DICTIONARY_URL = "https://cdn.jsdelivr.net/npm/kuromoji@0.1.2/dict";
 const WORKER_URL = "https://example.com/assets/textlint-worker.js";
 
 const metadata = { name: "test", namespace: "test", homepage: "https://example.com", version: "0.0.0", config: {} };
@@ -42,7 +41,7 @@ const bundle = async (kuromojinName: string) => {
     }
 };
 
-/** Run the bundle like a worker, and return the URLs that kuromojin >= 3.1.0 fetches */
+/** Run the bundle like a worker, and return the URLs that kuromojin fetches */
 const getFetchedUrls = async (code: string, globals: {} = {}) => {
     const urls: string[] = [];
     const self: any = {};
@@ -71,14 +70,14 @@ describe("dictionary of kuromojin", function () {
         }
     });
 
-    it("outputs the dictionary next to the worker with kuromojin >= 3.1.0", async () => {
+    it("outputs the dictionary next to the worker", async () => {
         const { code, files } = await bundle("kuromojin");
         const dictionaries = files.filter((file) => file !== "textlint-worker.js");
         assert.strictEqual(dictionaries.length, 1);
         assert.match(dictionaries[0], /^kuromojin\.\w+\.dict$/);
         assert.deepStrictEqual(await getFetchedUrls(code), [`https://example.com/assets/${dictionaries[0]}`]);
     });
-    it("prefers globalThis.kuromojin.dicPath to the output dictionary with kuromojin >= 3.1.0", async () => {
+    it("prefers globalThis.kuromojin.dicPath to the output dictionary", async () => {
         const { code } = await bundle("kuromojin");
         const dicPath = "https://example.com/global.dict";
         assert.deepStrictEqual(await getFetchedUrls(code, { kuromojin: { dicPath } }), [dicPath]);
@@ -90,16 +89,7 @@ describe("dictionary of kuromojin", function () {
         assert.deepStrictEqual(await getFetchedUrls(code), [dicPath]);
         assert.deepStrictEqual(files, ["textlint-worker.js"]);
     });
-    it("loads the dictionary of kuromoji.js from the CDN with kuromojin 3.0.x", async () => {
-        const { code, files } = await bundle("kuromojin-3.0");
-        assert.ok(code.includes(KUROMOJI_DICTIONARY_URL));
-        assert.deepStrictEqual(files, ["textlint-worker.js"]);
-    });
-    it("loads the dictionary from KUROMOJIN_DIC_PATH at compile time with kuromojin 3.0.x", async () => {
-        const dicPath = "https://example.com/dict";
-        process.env.KUROMOJIN_DIC_PATH = dicPath;
-        const { code } = await bundle("kuromojin-3.0");
-        assert.ok(code.includes(dicPath));
-        assert.ok(!code.includes(KUROMOJI_DICTIONARY_URL));
+    it("reports an error for kuromojin < 3.1.0", async () => {
+        await assert.rejects(bundle("kuromojin-3.0"), /kuromojin@3\.0\.2 is not supported/);
     });
 });

@@ -27,30 +27,33 @@ export function validateTextlintScriptMetadata(metadata: {}): asserts metadata i
     });
 }
 
-// The dictionary of kuromoji.js. Every version of kuromojin can read it.
-const KUROMOJI_DICTIONARY_URL = "https://cdn.jsdelivr.net/npm/kuromoji@0.1.2/dict";
-
 /**
- * kuromojin 3.1.0 and later have a default dictionary in the package.
- * webpack emits it next to the worker, because kuromojin refers to it with `new URL(path, import.meta.url)`.
+ * Report an error for kuromojin < 3.1.0.
+ * These versions have no dictionary that webpack can output, so every lint would fail when the worker runs.
  */
-const hasDefaultDictionary = (module: webpack.NormalModule): boolean => {
-    const packageJson: any = module.resourceResolveData?.descriptionFileData;
-    return packageJson?.name === "kuromojin" && Boolean(packageJson.browser?.["./lib/defaultDictionaryPath.js"]);
-};
-
-/**
- * The code that replaces `process.env.KUROMOJIN_DIC_PATH` in a module of the worker.
- * A browser has no environment variables, so the value at compile time is used.
- * A worker can have two or more versions of kuromojin, so the code is decided for each module.
- */
-const createDictionaryPathCode = (module: webpack.NormalModule): string => {
-    if (process.env.KUROMOJIN_DIC_PATH) {
-        return JSON.stringify(process.env.KUROMOJIN_DIC_PATH);
+class UnsupportedKuromojinPlugin {
+    apply(compiler: webpack.Compiler) {
+        compiler.hooks.compilation.tap("UnsupportedKuromojinPlugin", (compilation) => {
+            compilation.hooks.finishModules.tap("UnsupportedKuromojinPlugin", (modules) => {
+                const unsupportedVersions = new Set<string>();
+                for (const module of modules) {
+                    const packageJson: any = (module as webpack.NormalModule).resourceResolveData?.descriptionFileData;
+                    if (packageJson?.name === "kuromojin" && !packageJson.browser?.["./lib/defaultDictionaryPath.js"]) {
+                        unsupportedVersions.add(packageJson.version);
+                    }
+                }
+                for (const version of unsupportedVersions) {
+                    compilation.errors.push(
+                        new webpack.WebpackError(
+                            `kuromojin@${version} is not supported. Update kuromojin to 3.1.0 or later. ` +
+                                `If a rule depends on an older version, use "overrides" of your package manager.`
+                        )
+                    );
+                }
+            });
+        });
     }
-    // `undefined` lets kuromojin look at `globalThis.kuromojin.dicPath`, and then at its default dictionary
-    return hasDefaultDictionary(module) ? "undefined" : JSON.stringify(KUROMOJI_DICTIONARY_URL);
-};
+}
 
 interface WebpackConfig {
     inputFilePath: string;
@@ -111,18 +114,13 @@ export const createWebpackConfig = ({
             hashFunction: "xxhash64"
         },
         plugins: [
-            // https://github.com/textlint/kuromojin injection
             new webpack.DefinePlugin({
-                "process.env.KUROMOJIN_DIC_PATH": webpack.DefinePlugin.runtimeValue(({ module }) =>
-                    createDictionaryPathCode(module)
-                ),
+                // A browser has no environment variables, so the value at compile time is used.
+                // If it is not set, kuromojin loads its dictionary that webpack outputs next to the worker.
+                "process.env.KUROMOJIN_DIC_PATH": JSON.stringify(process.env.KUROMOJIN_DIC_PATH),
                 "process.env.TEXTLINT_SCRIPT_METADATA": JSON.stringify(metadata)
             }),
-            // kuromoji patch
-            new webpack.NormalModuleReplacementPlugin(
-                /kuromoji\/src\/loader\/BrowserDictionaryLoader\.js/,
-                path.join(__dirname, "../patch/kuromoji.js")
-            ),
+            new UnsupportedKuromojinPlugin(),
             new webpack.BannerPlugin({
                 banner: `textlinteditor:@@@ ${JSON.stringify(metadata)} @@@`
             }),

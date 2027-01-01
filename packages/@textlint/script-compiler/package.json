@@ -30,8 +30,7 @@
   },
   "files": [
     "bin/",
-    "lib/",
-    "patch/"
+    "lib/"
   ],
   "scripts": {
     "build": "tsc -p .",
@@ -56,7 +55,6 @@
     "@textlint/config-partial-parser": "workspace:*",
     "@textlint/kernel": "^15.0.1",
     "@textlint/module-interop": "^15.0.1",
-    "@textlint/runtime-helper": "workspace:*",
     "@textlint/script-parser": "workspace:*",
     "@textlint/textlint-plugin-markdown": "^15.0.1",
     "@textlint/textlint-plugin-text": "^15.0.1",

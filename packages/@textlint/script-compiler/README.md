@@ -35,26 +35,14 @@ Install with [npm](https://www.npmjs.com/):
 
 ### Dictionary of kuromojin
 
-Rules for Japanese text often use [kuromojin](https://github.com/textlint/kuromojin), which loads a dictionary when the worker runs.
-Choose one of the two ways to give the dictionary.
+Rules that use [kuromojin](https://github.com/textlint/kuromojin), such as many rules for Japanese, need its dictionary.
+By default, the dictionary is output into `--output-dir` as `kuromojin.<hash>.dict`. Publish it in the same directory as `textlint-worker.js`.
 
-**Output the dictionary file (default).**
-The compiler writes `kuromojin.<hash>.dict` (about 5 MB) next to `textlint-worker.js`.
-Publish both files in the same directory. The worker does not depend on a CDN.
+To load the dictionary from a URL instead, set `KUROMOJIN_DIC_PATH` when you compile. The dictionary file is not output.
 
-**Load the dictionary from a URL.**
-Set the `KUROMOJIN_DIC_PATH` environment variable of kuromojin when you compile the worker.
-The compiler puts the value in the worker, and writes only `textlint-worker.js`.
-Use it when you can publish only the worker file, for example because another bundler includes the worker.
+    KUROMOJIN_DIC_PATH="https://example.com/kuromojin.dict" textlint-script-compiler --output-dir ./dist
 
-    KUROMOJIN_DIC_PATH="https://cdn.jsdelivr.net/npm/kuromojin@<version>/dict/kuromojin.dict" textlint-script-compiler --output-dir ./dist
-
-The value has to be a URL that the worker can load. If you set a local file path for Node.js in this variable, unset it when you compile.
-
-kuromojin 3.0.x and earlier have no dictionary file to output, and can not read `kuromojin.dict`.
-Rules that use these versions load `https://cdn.jsdelivr.net/npm/kuromoji@0.1.2/dict` by default.
-To use another URL with them, set the URL of the `dict` directory of kuromoji.js, which every version can read.
-The dictionary of 3.1.0 is smaller and loads faster, so update kuromojin in your lockfile if it is older.
+kuromojin 3.1.0 or later is required.
 
 ## Demo
 
