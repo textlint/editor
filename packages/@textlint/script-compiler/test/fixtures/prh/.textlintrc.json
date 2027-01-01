@@ -1,0 +1,8 @@
+{
+  "rules": {
+    "prh": {
+      "rulePaths": ["./prh.yml"],
+      "checkHeader": false
+    }
+  }
+}

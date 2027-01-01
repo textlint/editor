@@ -85,6 +85,26 @@ worker.addEventListener('message', function (event) {
     }
 });
 ```
+
+`merge-config` replaces the options of the rules in `textlintrc`.
+
+A worker can not read files, so the compiler embeds the dictionary files of `textlint-rule-prh` (`rulePaths`) in the script.
+`merge-config` keeps the embedded dictionary and ignores `rulePaths`.
+To use another dictionary, pass the YAML text as `ruleContents`.
+
+```js
+worker.postMessage({
+    command: "merge-config",
+    textlintrc: {
+        "rules": {
+            "prh": {
+                "ruleContents": ["version: 1\nrules:\n  - expected: JavaScript\n    pattern: javascript\n"]
+            }
+        }
+    }
+});
+```
+
 ## Changelog
 
 See [Releases page](https://github.com/textlint/editor/releases).

@@ -139,13 +139,30 @@ const config = {
     filterRules: filterRules,
     plugins: plugins
 };
+// The compiler embeds the files of "rulePaths" as "ruleContents", because a worker can not read files.
+// Keep the embedded contents unless the user passes other "ruleContents"
+const mergeRule = (rule, override) => {
+    const compiledOptions = rules.find(r => r.ruleId === rule.ruleId).options;
+    if (!override || !override.options || !compiledOptions || !compiledOptions.ruleContents) {
+        return { ...rule, ...override };
+    }
+    return {
+        ...rule,
+        options: {
+            // "true" has no properties to spread, so the other options get the default values
+            ...override.options,
+            rulePaths: [],
+            ruleContents: override.options.ruleContents || compiledOptions.ruleContents
+        }
+    };
+};
 // merge config
 const assignConfig = (textlintrc) => {
     const userDefinedConfig = parseOptionsFromConfig(textlintrc);
     if (userDefinedConfig.rules) {
         config.rules = config.rules.map(rule => {
             const override = userDefinedConfig.rules.find(o => o.ruleId === rule.ruleId);
-            return { ...rule, ...override };
+            return mergeRule(rule, override);
         });
     }
     if (userDefinedConfig.filterRules) {
