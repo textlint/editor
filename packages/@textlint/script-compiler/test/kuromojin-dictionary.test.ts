@@ -12,7 +12,7 @@ const WORKER_URL = "https://example.com/assets/textlint-worker.js";
 const metadata = { name: "test", namespace: "test", homepage: "https://example.com", version: "0.0.0", config: {} };
 
 /** Bundle a module that exports `tokenize` of kuromojin */
-const bundle = async (kuromojinName: string, kuromojinDicPath?: string) => {
+const bundle = async (kuromojinName: string, kuromojinDictionaryUrl?: string) => {
     const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "script-compiler-"));
     try {
         const inputFilePath = path.join(dir, "input.js");
@@ -24,7 +24,7 @@ const bundle = async (kuromojinName: string, kuromojinDicPath?: string) => {
             outputDir,
             mode: "development",
             metadata,
-            kuromojinDicPath
+            kuromojinDictionaryUrl
         });
         await new Promise<void>((resolve, reject) => {
             webpack(config, (error, stats) => {
@@ -73,7 +73,7 @@ describe("dictionary of kuromojin", function () {
         const dicPath = "https://example.com/global.dict";
         assert.deepStrictEqual(await getFetchedUrls(code, { kuromojin: { dicPath } }), [dicPath]);
     });
-    it("loads the dictionary from kuromojinDicPath, and outputs only the worker", async () => {
+    it("loads the dictionary from kuromojinDictionaryUrl, and outputs only the worker", async () => {
         const dicPath = "https://example.com/option.dict";
         const { code, files } = await bundle("kuromojin", dicPath);
         assert.deepStrictEqual(await getFetchedUrls(code), [dicPath]);
@@ -84,7 +84,7 @@ describe("dictionary of kuromojin", function () {
         assert.ok(code.includes(KUROMOJI_DICTIONARY_URL));
         assert.deepStrictEqual(files, ["textlint-worker.js"]);
     });
-    it("loads the dictionary from kuromojinDicPath with kuromojin 3.0.x", async () => {
+    it("loads the dictionary from kuromojinDictionaryUrl with kuromojin 3.0.x", async () => {
         const dicPath = "https://example.com/dict";
         const { code } = await bundle("kuromojin-3.0", dicPath);
         assert.ok(code.includes(dicPath));

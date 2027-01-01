@@ -15,7 +15,7 @@ export const cli = meow(
       --cwd                       current working directory
       --textlintrc                [path:String] path to .textlintrc file. Default: load .textlintrc.{json,yaml,js}
       --output-dir                [path:String] output file path that is written of reported result.
-      --kuromojinDicPath          [String] URL of the dictionary of kuromojin.
+      --kuromojinDictionaryUrl    [String] URL of the dictionary of kuromojin.
                                   Default: output the dictionary file into --output-dir
 
     Metadata Options
@@ -51,7 +51,7 @@ export const cli = meow(
                 type: "string",
                 default: "production"
             },
-            kuromojinDicPath: {
+            kuromojinDictionaryUrl: {
                 type: "string"
             },
             metadataName: {
@@ -105,7 +105,7 @@ export const run = async (
         outputDir: path.join(flags.cwd, flags.outputDir),
         mode: (flags.mode as "production" | "development") ?? "production",
         metadata,
-        kuromojinDicPath: flags.kuromojinDicPath
+        kuromojinDictionaryUrl: flags.kuromojinDictionaryUrl
     })
         .then(() => {
             return {

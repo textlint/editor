@@ -42,7 +42,7 @@ textlint-website-generator --output-dir ./dist
       --cwd                       current working directory
       --textlintrc                [path:String] path to .textlintrc file. Default: load .textlintrc.{json,yaml,js}
       --output-dir                [path:String] output directory for generated website files (required)
-      --kuromojinDicPath          [String] URL of the dictionary of kuromojin.
+      --kuromojinDictionaryUrl    [String] URL of the dictionary of kuromojin.
                                   Default: output the dictionary file into --output-dir
 
     Metadata Options
@@ -79,7 +79,7 @@ textlint-website-generator --output-dir ./dist
 3. **Output**: The generator produces:
    - `index.html` - The main webpage
    - `textlint-worker.js` - Compiled textlint rules as a web worker
-   - `kuromojin.<hash>.dict` - Dictionary for the rules that use [kuromojin](https://github.com/textlint/kuromojin) 3.1.0 or later. It is not output with `--kuromojinDicPath`
+   - `kuromojin.<hash>.dict` - Dictionary for the rules that use [kuromojin](https://github.com/textlint/kuromojin) 3.1.0 or later. It is not output with `--kuromojinDictionaryUrl`
    - `textchecker-element.esm.js` - UI component for text checking
 
 ## Configuration
