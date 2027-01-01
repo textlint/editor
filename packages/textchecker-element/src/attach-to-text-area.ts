@@ -139,7 +139,9 @@ export const attachToTextArea = ({
         targetElement: textAreaElement,
         hoverPadding: 20,
         onLeave() {
-            dismissCards();
+            // `mouseleave` of the textarea comes before `mouseenter` of the popup.
+            // Wait for it. Otherwise, the popup closes when the mouse moves to it and the textarea has no focus.
+            setTimeout(dismissCards, 500);
         }
     });
     textAreaElement.before(textChecker);
@@ -176,7 +178,8 @@ export const attachToTextArea = ({
                     id: `${message.ruleId}::${range[0]}-${range[1]}`,
                     message: message.message,
                     messageRuleId: message.ruleId,
-                    fixable: Boolean(message.fix)
+                    fixable: Boolean(message.fix),
+                    suggestions: message.suggestions
                 };
                 let dismissTimerId: null | any = null;
                 return {
@@ -199,13 +202,25 @@ export const attachToTextArea = ({
                                     rectItem.top +
                                     rectItem.height,
                                 left: rectItem.boxAbsoluteX + rectItem.left,
-                                width: rectItem.width
+                                width: rectItem.width,
+                                height: rectItem.height
                             },
                             handlers: {
                                 async onFixText() {
                                     const fixResults = await lintEngine.fixText({
                                         text,
                                         messages: [message]
+                                    });
+                                    await updateText(fixResults.output, card);
+                                },
+                                async onApplySuggestion(suggestionIndex) {
+                                    const suggestion = message.suggestions?.[suggestionIndex];
+                                    if (!suggestion) {
+                                        return;
+                                    }
+                                    const fixResults = await lintEngine.fixText({
+                                        text,
+                                        messages: [{ ...message, fix: suggestion.fix }]
                                     });
                                     await updateText(fixResults.output, card);
                                 },
@@ -231,6 +246,7 @@ export const attachToTextArea = ({
                                         text,
                                         message
                                     });
+                                    textCheckerPopup.dismissCard(card);
                                     await updateOrClearAnnotationsIfFailed();
                                 },
                                 onSeeDocument() {

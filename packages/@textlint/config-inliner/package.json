@@ -42,8 +42,8 @@
         "trailingComma": "none"
     },
     "dependencies": {
-        "@textlint/config-loader": "^15.0.1",
-        "@textlint/types": "^15.0.1",
+        "@textlint/config-loader": "^16.2.6",
+        "@textlint/types": "^16.2.6",
         "untildify": "^4.0.0"
     },
     "devDependencies": {
