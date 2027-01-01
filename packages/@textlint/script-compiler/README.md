@@ -1,37 +1,67 @@
 # @textlint/script-compiler
 
-textlint compiler tool
+Compile textlint, your `.textlintrc`, and its rules into a Web Worker script.
+The script lints a text in a browser without a server.
 
 ## Install
 
 Install with [npm](https://www.npmjs.com/):
 
-    npm install @textlint/script-compiler
+    npm install --save-dev @textlint/script-compiler
+
+Install the rules of your `.textlintrc` too.
 
 ## Usage
 
-    Usage
-      $ textlint-script-compiler 
- 
-    Options
-      --cwd                       [path:String] current working directory
-      --textlintrc                [path:String] path to .textlintrc file.
-                                  Default: .textlintrc.{json,yaml,js}
-      --output-dir                [path:String] output file path that is written of reported result.
-      --mode                      [String] build mode: "production" or "development"
-      
-    Metadata Options
+Run the command in the directory that has `.textlintrc` and `package.json`.
 
-      Metadata is inferred from package.json by default.
-      If you want to set metadata by manually, please use these flags.
-    
-      --metadataName              [String] generated script name
-      --metadataNamespace         [String] generated script namespace
-      --metadataHomepage          [String] generated script homepage url
-      --metadataVersion           [String] generated script version
- 
-    Examples
-      $ textlint-script-compiler --output-dir ./dist --metadataName "test" --metadataNamespace "https://example.com"
+    npx textlint-script-compiler --output-dir ./dist
+
+It outputs these files. Publish them in the same directory.
+
+- `textlint-worker.js`: the Web Worker script
+- `kuromojin.<hash>.dict`: only when a rule uses kuromojin. See [Dictionary of kuromojin](#dictionary-of-kuromojin)
+
+Then, lint a text with the worker.
+
+```js
+const worker = new Worker("./textlint-worker.js");
+worker.addEventListener("message", (event) => {
+    const data = event.data;
+    if (data.command === "init") {
+        // The worker is ready
+        worker.postMessage({
+            command: "lint",
+            id: crypto.randomUUID(),
+            text: "お刺身が食べれない",
+            ext: ".md"
+        });
+    } else if (data.command === "lint:result") {
+        console.log(data.result.messages);
+    } else if (data.command === "error") {
+        console.error(data.error);
+    }
+});
+```
+
+### Options
+
+| Option | Description |
+| --- | --- |
+| `--output-dir` | Output directory (required) |
+| `--textlintrc` | Path to the config file. Default: `.textlintrc.{json,yaml,js}` |
+| `--cwd` | Current working directory |
+| `--mode` | `production` (default) or `development` |
+
+The worker has metadata: `name`, `namespace`, `homepage`, and `version`.
+The compiler reads it from `package.json`. If a field is missing there, set it with these options.
+
+| Option | Field of `package.json` |
+| --- | --- |
+| `--metadataName` | `name` |
+| `--metadataNamespace` | `homepage` |
+| `--metadataHomepage` | `homepage` |
+| `--metadataVersion` | `version` |
 
 ### Dictionary of kuromojin
 
@@ -44,49 +74,83 @@ To load the dictionary from a URL such as a CDN instead, set `KUROMOJIN_DIC_PATH
 
 kuromojin 3.1.0 or later is required.
 
-## Demo
+## Worker API
 
-    yarn run compile:textlint
-    yarn dev
+Send a command with `worker.postMessage(command)`, and receive a response with the `message` event.
+The types are exported as `TextlintWorkerCommand` and `TextlintWorkerCommandResponse`.
 
-## Command
+| Command | Response | Description |
+| --- | --- | --- |
+| (none) | [`init`](#init) | The worker is ready |
+| [`lint`](#lint) | `lint:result` or [`error`](#error) | Lint a text |
+| [`fix`](#fix) | `fix:result` or [`error`](#error) | Fix a text |
+| [`merge-config`](#merge-config) | (none) | Change the options of the rules |
+
+Set `id` of `lint` and `fix` to a unique string. A response has the `id` of its command, so you can find the command that it answers.
+
+### `init`
+
+The worker sends it once, when it is ready. `metadata` has `name`, `namespace`, `homepage`, `version`, and `config` (your `.textlintrc`).
 
 ```js
-const worker = new Worker('textlint.js');
-worker.addEventListener('message', function (event) {
-    if (event.data.command === "init") {
-        // override user config
-        worker.postMessage({
-            command: "merge-config",
-            textlintrc: {
-                "rules": {
-                    "preset-ja-technical-writing": {
-                        "sentence-length": {
-                            "max": 5
-                        }
-                    }
-                }
-            },
-        });
-        const id = crypto.randomUUID();
-        setTimeout(() => {
-            // lint
-            worker.postMessage({
-                id,
-                command: "lint",
-                text: "お刺身が食べれない",
-                ext: ".md"
-            })
-        })
-    } else if (event.data.command === "lint:result") {
-        // receive lint result
-        console.log(event.data.result);
-        console.timeEnd("lint")
-    }
+{ command: "init", metadata }
+```
+
+### `lint`
+
+```js
+worker.postMessage({
+    command: "lint",
+    id: "1",
+    text: "お刺身が食べれない",
+    // File extension that selects the parser: ".md" or ".txt". A plugin can add others
+    ext: ".md",
+    // Optional: run only this rule
+    ruleId: "no-dropping-the-ra"
 });
 ```
 
-`merge-config` replaces the options of the rules in `textlintrc`.
+The response has a [TextlintResult](https://github.com/textlint/textlint/blob/master/packages/%40textlint/types/src/Message/TextlintResult.ts).
+
+```js
+{ command: "lint:result", id: "1", result: { filePath, messages } }
+```
+
+### `fix`
+
+It has the same properties as `lint`. The response has a `TextlintFixResult`, and `result.output` is the fixed text.
+
+```js
+{ command: "fix:result", id: "1", result: { filePath, output, messages, applyingMessages, remainingMessages } }
+```
+
+### `error`
+
+The worker failed to run a command. `id` is missing if the error does not belong to a command.
+
+```js
+{ command: "error", id: "1", error }
+```
+
+### `merge-config`
+
+It changes the options of the rules in the worker. The next `lint` and `fix` use them.
+`textlintrc` is an object in the format of `.textlintrc`. It can not add a rule that is not in the worker.
+
+```js
+worker.postMessage({
+    command: "merge-config",
+    textlintrc: {
+        rules: {
+            "preset-ja-technical-writing": {
+                "sentence-length": {
+                    max: 50
+                }
+            }
+        }
+    }
+});
+```
 
 A worker can not read files, so the compiler embeds the dictionary files of `textlint-rule-prh` (`rulePaths`) in the script.
 `merge-config` keeps the embedded dictionary and ignores `rulePaths`.
@@ -96,9 +160,9 @@ To use another dictionary, pass the YAML text as `ruleContents`.
 worker.postMessage({
     command: "merge-config",
     textlintrc: {
-        "rules": {
-            "prh": {
-                "ruleContents": ["version: 1\nrules:\n  - expected: JavaScript\n    pattern: javascript\n"]
+        rules: {
+            prh: {
+                ruleContents: ["version: 1\nrules:\n  - expected: JavaScript\n    pattern: javascript\n"]
             }
         }
     }

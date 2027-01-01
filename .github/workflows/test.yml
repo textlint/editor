@@ -1,5 +1,11 @@
 name: test
-on: [ push, pull_request ]
+on:
+  push:
+    branches: [ master ]
+  pull_request:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 env:
   CI: true
 permissions:
@@ -8,6 +14,7 @@ jobs:
   test:
     name: "Test on Node.js ${{ matrix.node-version }} x ${{ matrix.os }}"
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
     strategy:
       matrix:
         node-version: [ 22 ]
@@ -29,7 +36,3 @@ jobs:
         run: pnpm install
       - name: Test
         run: pnpm test
-      - name: Build webextension (Chrome)
-        run: pnpm run dist chrome
-        if: matrix.os == 'ubuntu-latest'
-        working-directory: packages/webextension

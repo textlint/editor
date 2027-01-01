@@ -44,7 +44,6 @@
     "dependencies": {
         "@textlint/config-loader": "^15.0.1",
         "@textlint/kernel": "^15.0.1",
-        "@textlint/types": "^15.0.1",
         "@textlint/utils": "^15.0.1"
     },
     "devDependencies": {

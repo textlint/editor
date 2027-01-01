@@ -13,20 +13,6 @@
   },
   "license": "MIT",
   "author": "azu",
-  "main": "lib/editor.js",
-  "directories": {
-    "lib": "lib",
-    "test": "test"
-  },
-  "workspaces": [
-    "packages/*",
-    "packages/@textlint/*",
-    "examples/*"
-  ],
-  "files": [
-    "bin/",
-    "lib/"
-  ],
   "scripts": {
     "build": "lerna run build",
     "test": "lerna run build && lerna run test",
