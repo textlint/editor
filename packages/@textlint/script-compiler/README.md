@@ -86,7 +86,7 @@ The types are exported as `TextlintWorkerCommand` and `TextlintWorkerCommandResp
 | [`fix`](#fix) | `fix:result` or [`error`](#error) | Fix a text |
 | [`merge-config`](#merge-config) | (none) | Change the options of the rules |
 
-Set `id` of `lint` and `fix` to a unique string. A response has the `id` of its command, so you can find the command that it answers.
+`lint` and `fix` need `id`, which is a unique string that you choose. A response has the `id` of its command, so you can find the command that it answers.
 
 ### `init`
 

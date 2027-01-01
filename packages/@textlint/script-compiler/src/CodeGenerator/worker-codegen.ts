@@ -5,7 +5,7 @@ import type {
     TextlintConfigRule
 } from "@textlint/config-loader";
 import type { TextlintFixResult, TextlintResult } from "@textlint/types";
-import { TextlintScriptMetadata } from "@textlint/script-parser";
+import type { TextlintRcConfig, TextlintScriptMetadata } from "@textlint/script-parser";
 
 export type MessageId = string;
 export type TextlintWorkerCommandLint = {
@@ -24,7 +24,7 @@ export type TextlintWorkerCommandFix = {
 };
 export type TextlintWorkerCommandMergeConfig = {
     command: "merge-config";
-    textlintrc: string;
+    textlintrc: TextlintRcConfig;
 };
 export type TextlintWorkerCommand =
     | TextlintWorkerCommandLint
@@ -213,7 +213,7 @@ self.addEventListener('message', (event) => {
             return assignConfig(data.textlintrc);
         case "lint":
             if (data.id === undefined) {
-                self.postMessage({
+                return self.postMessage({
                     command: "error",
                     error: new TypeError("Property 'id' is missing but required for lint command message")
                 });
@@ -242,7 +242,7 @@ self.addEventListener('message', (event) => {
             });
         case "fix":
             if (data.id === undefined) {
-                self.postMessage({
+                return self.postMessage({
                     command: "error",
                     error: new TypeError("Property 'id' is missing but required for fix command message")
                 });

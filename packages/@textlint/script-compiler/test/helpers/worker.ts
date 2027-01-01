@@ -16,9 +16,9 @@ export const compileWorker = async (cwd: string) => {
     }
 };
 
-/** Start the worker, send `merge-config` for each of `rulesList`, and return the messages of the lint result */
-export const lint = async (code: string, text: string, rulesList: {}[] = []): Promise<string[]> => {
-    const responses: any[] = [];
+/** Start the worker. `send` returns the responses that the worker sends until the command finishes */
+export const startWorker = (code: string) => {
+    let responses: any[] = [];
     let onMessage: (event: { data: {} }) => Promise<void> | void = () => {
         throw new Error("The worker does not listen to messages");
     };
@@ -35,11 +35,22 @@ export const lint = async (code: string, text: string, rulesList: {}[] = []): Pr
         }
     };
     vm.runInNewContext(code, { self, location, importScripts() {}, console });
+    return {
+        async send(command: {}): Promise<any[]> {
+            responses = [];
+            await onMessage({ data: command });
+            return responses;
+        }
+    };
+};
+
+/** Start the worker, send `merge-config` for each of `rulesList`, and return the messages of the lint result */
+export const lint = async (code: string, text: string, rulesList: {}[] = []): Promise<string[]> => {
+    const worker = startWorker(code);
     for (const rules of rulesList) {
-        onMessage({ data: { command: "merge-config", textlintrc: { rules } } });
+        await worker.send({ command: "merge-config", textlintrc: { rules } });
     }
-    await onMessage({ data: { command: "lint", text, ext: ".md" } });
-    const response = responses[responses.length - 1];
+    const [response] = await worker.send({ command: "lint", id: "1", text, ext: ".md" });
     if (response.command !== "lint:result") {
         throw response.error.cause ?? response.error;
     }
