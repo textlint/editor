@@ -78,9 +78,11 @@ export const generateCode = async (config: TextlintConfigDescriptor) => {
         // window path -> posix path
         return moduleName.replace(/\\/g, "/");
     };
+    // A file path can have characters that need an escape in a string literal
+    const toImportPath = (filePath: string) => JSON.stringify(normalizeModuleName(filePath));
     // The generated code is in the directory of the user, where the dependencies of this package may not be found.
     // pnpm, for example, does not put them in the `node_modules` of the user.
-    const resolveRuntimeModule = (moduleName: string) => normalizeModuleName(require.resolve(moduleName));
+    const resolveRuntimeModule = (moduleName: string) => toImportPath(require.resolve(moduleName));
     const createImportCode = (a: TextlintConfigRule, index: number) => {
         if (a.type === "Rule") {
             return `import __rule${index} from "${normalizeModuleName(a.moduleName)}";`;
@@ -97,12 +99,12 @@ const __rule${index} = moduleInterop(__rulePreset${index}).rules["${a.ruleKey}"]
     const createPluginImportCode = (a: TextlintConfigPlugin, index: number) => {
         // The default plugins are dependencies of this package. See `resolveRuntimeModule`
         const isDefaultPlugin = /^@textlint\/textlint-plugin-(text|markdown)$/.test(a.moduleName);
-        return `import __plugin${index} from "${normalizeModuleName(isDefaultPlugin ? a.filePath : a.moduleName)}";`;
+        return `import __plugin${index} from ${toImportPath(isDefaultPlugin ? a.filePath : a.moduleName)};`;
     };
     return `// Generated webworker code by textlint-script-compiler
-import { TextlintKernel } from "${resolveRuntimeModule("@textlint/kernel")}";
-import { moduleInterop } from "${resolveRuntimeModule("@textlint/module-interop")}";
-import { parseOptionsFromConfig } from "${resolveRuntimeModule("@textlint/config-partial-parser")}";
+import { TextlintKernel } from ${resolveRuntimeModule("@textlint/kernel")};
+import { moduleInterop } from ${resolveRuntimeModule("@textlint/module-interop")};
+import { parseOptionsFromConfig } from ${resolveRuntimeModule("@textlint/config-partial-parser")};
 // import rules
 ${config.rules.map(createImportCode).join("\n")}
 // import filterRules
